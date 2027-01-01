@@ -6,6 +6,8 @@
   - Read-only: nothing is written from the browser. It listens on 127.0.0.1 only, refuses requests whose Host header isn't local, and never serves a file outside the project folder.
   - Features that live only in the CLI today (live runs, AI fixes) and the planned browser debugger are shown as such, not as working screens.
   - `--port` (default 4747) and `--no-open`. 9 new tests (`test/ui.test.js`).
+  - Findings can be searched by file, pattern or message and downloaded as Markdown or JSON. Each suggestion has a copy button.
+- `antei report`: tables scroll on narrow screens instead of widening the page.
 - docs: fresh pre-registered benchmark (docs/benchmark-fresh.md, bench/fresh/): 25 of 26 pattern fixes flagged on 4 unseen repos with 0.4.9 frozen; 39 of 512 (8%) of all flaky fixes.
 
 ## 0.4.9 (released 1 Jan 2027)

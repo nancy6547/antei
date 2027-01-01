@@ -99,11 +99,14 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left
 .pal-item.on{background:var(--panel2);color:var(--ink)}.pal-item .kind{margin-left:auto;font:11px var(--mono);color:var(--faint)}
 .loading{color:var(--faint);padding:40px 0}
 .snap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin:0 0 20px;color:var(--dim);font-size:13px}.snap .sp{flex:1}
+main>*{animation:vin .35s ease both}@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.search{flex:1 1 100%;background:#0E0E12;border:1px solid var(--line2);border-radius:8px;color:var(--ink);font:13px var(--sans);padding:7px 10px;outline:0;margin-bottom:4px}.search:focus{border-color:var(--shu);box-shadow:0 0 0 3px rgba(224,83,60,.15)}
+button:focus-visible,a:focus-visible,.fitem:focus-visible{outline:2px solid var(--shu);outline-offset:2px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px 14px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
 @media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g2{grid-template-columns:1fr}}
 @media(max-width:860px){.app{grid-template-columns:1fr}aside{position:fixed;inset:52px auto 0 0;width:250px;z-index:40;transform:translateX(-100%);transition:transform .2s}aside.open{transform:none}
 .menu-btn{display:block}.kbtn{min-width:0}.kbtn .lbl{display:none}.split{grid-template-columns:1fr;height:auto}.list{max-height:46vh}.code{max-height:70vh}main{padding:20px 16px 60px}.rev .br{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -183,7 +186,7 @@ addEventListener("hashchange", route);
 $("#menu").onclick = () => $("#side").classList.toggle("open");
 
 async function boot() {
-  if (SNAP) { const f = document.querySelector(".side-foot"); if (f) f.textContent = "A recorded snapshot. Install antei to open the same workspace on your own repo, locally."; }
+  if (SNAP) { const f = document.querySelector(".side-foot"); if (f) f.innerHTML = '<a href="../index.html" style="color:var(--ink);text-decoration:none;font-weight:600">← Back to antei</a><br>A recorded snapshot. Install antei to open the same workspace on your own repo, locally.'; document.querySelector(".logo").style.cursor = "pointer"; document.querySelector(".logo").onclick = () => (location.href = "../index.html"); }
   try { P = await api("/api/project"); } catch (e) { main.innerHTML = `<div class="empty"><b>Can't reach antei</b>Is <code>antei ui</code> still running in your terminal?</div>`; return; }
   $("#proj").textContent = P.name;
   $("#ver").textContent = P.antei ? "v" + P.antei : "";
@@ -248,21 +251,27 @@ function codeView(src, hits, sel) {
 function scrollToLine(n) { const el = document.querySelector(`#code .l[data-n="${n}"]`); if (el) el.scrollIntoView({ block: "center" }); }
 
 /* ---------- findings ---------- */
-let fsev = "all";
+let fsev = "all", fq = "";
 async function findings(params) {
   if (!P.supported) return overview();
   const a = A || (A = await api("/api/audit"));
   const all = [...a.files.flatMap((f) => f.findings), ...a.config];
-  const list = all.filter((f) => !f.intentional && (fsev === "all" || f.severity === fsev));
+  const q = fq.toLowerCase();
+  const list = all.filter((f) => !f.intentional && (fsev === "all" || f.severity === fsev) && (!q || (f.file + " " + f.title + " " + f.message + " " + f.rule).toLowerCase().includes(q)));
   let file = params.get("file"), line = +params.get("line") || 0;
   let cur = list.find((f) => f.file === file && (!line || f.line === line)) || list.find((f) => f.file === file) || list[0];
+  if (!cur && q) { main.innerHTML = `<h1>Findings</h1><div class="empty"><b>No findings match “${esc(fq)}”</b><button class="copy" id="clearq">Clear search</button></div>`; $("#clearq").onclick = () => { fq = ""; findings(new URLSearchParams()); }; return; }
   if (!cur) { main.innerHTML = `<h1>Findings</h1><div class="empty"><b>No known flaky patterns</b>antei's scan found nothing to flag${fsev !== "all" ? " at this severity" : ""}. Flakes from the app, data or CI only show up in real runs.${cmd("npx @nancys6549/antei verify tests/your.spec.ts --repeat 20")}</div>`; return; }
   const groups = {}; for (const f of list) (groups[f.file] ||= []).push(f);
   main.innerHTML = `<h1>Findings</h1><p class="lede">Each one is a likely cause with the exact line. Use <span class="kbd">j</span> <span class="kbd">k</span> to move through them.</p>
-  <div class="split"><div class="list" id="flist"><div class="filters">${["all", "high", "medium", "low"].map((s) => `<button class="chip ${fsev === s ? "on" : ""}" data-sev="${s}">${s === "all" ? "All " + all.filter((f) => !f.intentional).length : s}</button>`).join("")}</div>
+  <div class="split"><div class="list" id="flist"><div class="filters"><input class="search" id="fsearch" type="search" placeholder="Search file, pattern or message" aria-label="Search findings" value="${esc(fq)}">${["all", "high", "medium", "low"].map((s) => `<button class="chip ${fsev === s ? "on" : ""}" data-sev="${s}">${s === "all" ? "All " + all.filter((f) => !f.intentional).length : s}</button>`).join("")}<span style="flex:1"></span><button class="chip" id="exp-md" title="Download these findings as Markdown">.md</button><button class="chip" id="exp-json" title="Download these findings as JSON">.json</button></div>
   ${Object.entries(groups).map(([f, fs]) => `<div class="fgroup"><span>${esc(f)}</span><span>${fs.length}</span></div>${fs.map((x) => `<button class="fitem ${x === cur ? "on" : ""}" data-f="${esc(x.file)}" data-l="${x.line}"><div class="t"><i class="i-${x.severity}"></i>${esc(x.title)}<span class="ln">:${x.line}</span></div><div class="m">${esc(x.message)}</div></button>`).join("")}`).join("")}
   </div><div class="viewer" id="viewer"><div class="loading">Loading…</div></div></div>`;
   main.querySelectorAll("[data-sev]").forEach((b) => b.onclick = () => { fsev = b.dataset.sev; findings(new URLSearchParams()); });
+  const fs_ = $("#fsearch"); let t_; fs_.addEventListener("input", () => { clearTimeout(t_); t_ = setTimeout(() => { fq = fs_.value; findings(new URLSearchParams()).then(() => { const x = $("#fsearch"); x.focus(); x.setSelectionRange(x.value.length, x.value.length); }); }, 180); });
+  const dl = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast("Downloaded " + name); };
+  $("#exp-json").onclick = () => dl("antei-findings.json", JSON.stringify({ project: P.name, commit: P.git.commit, antei: P.antei, findings: list }, null, 2), "application/json");
+  $("#exp-md").onclick = () => dl("antei-findings.md", `# antei findings: ${P.name}${P.git.commit ? " @ " + P.git.commit : ""}\n\n| Severity | Finding | Where |\n|---|---|---|\n` + list.map((f) => `| ${f.severity} | ${f.title} | \`${f.file}:${f.line}\` |`).join("\n") + "\n", "text/markdown");
   main.querySelectorAll(".fitem").forEach((b) => b.onclick = () => { history.replaceState(null, "", `#/findings?file=${encodeURIComponent(b.dataset.f)}&line=${b.dataset.l}`); showFinding(list.find((x) => x.file === b.dataset.f && x.line === +b.dataset.l), list); main.querySelectorAll(".fitem").forEach((x) => x.classList.toggle("on", x === b)); });
   main.querySelector(".fitem.on")?.scrollIntoView({ block: "nearest" });
   showFinding(cur, list);
@@ -272,7 +281,7 @@ async function showFinding(f, list) {
   const src = await api("/api/source?file=" + encodeURIComponent(f.file));
   const sug = (src.suggestions || []).find((s) => s.line === f.line);
   const hits = list.filter((x) => x.file === f.file).map((x) => x.line);
-  v.innerHTML = `<div class="detail"><h2><span class="sev ${f.severity}"><i></i>${f.severity}</span>${esc(f.title)}</h2><div class="where">${esc(f.file)}:${f.line}</div><p>${esc(f.message)}</p>${f.why ? `<p>${esc(f.why)}</p>` : ""}${sug ? `<pre>${esc(sug.suggestion)}</pre>` : ""}${f.fixable ? `<p>A safe automatic fix exists. <button class="link" data-go="fixes" data-file="${esc(f.file)}">Review it</button></p>` : ""}</div>${codeView(src, hits, f.line)}`;
+  v.innerHTML = `<div class="detail"><h2><span class="sev ${f.severity}"><i></i>${f.severity}</span>${esc(f.title)}</h2><div class="where">${esc(f.file)}:${f.line}</div><p>${esc(f.message)}</p>${f.why ? `<p>${esc(f.why)}</p>` : ""}${sug ? `<pre>${esc(sug.suggestion)}</pre><div style="margin-top:8px"><button class="copy" data-copy="${esc(sug.suggestion.replace(/^[^\n]*\n/, "").trim())}">Copy suggestion</button></div>` : ""}${f.fixable ? `<p>A safe automatic fix exists. <button class="link" data-go="fixes" data-file="${esc(f.file)}">Review it</button></p>` : ""}</div>${codeView(src, hits, f.line)}`;
   bindGo(); scrollToLine(f.line);
 }
 document.addEventListener("keydown", (e) => {

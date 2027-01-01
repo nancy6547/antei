@@ -82,7 +82,7 @@ function runsSection(title: string, run: VerifyRun) {
     const err = e0 ? `<div class="err">${esc(e0.message.slice(0, 220))}</div>${t.passed < t.runs ? copyBtn(prompt) : ""}` : "";
     return `<tr><td><div class="tname">${esc(t.title)}</div><div class="fname">${esc(t.file)}</div>${err}</td><td>${strip(t)}</td><td class="num ${cls}">${t.passed}/${t.runs}</td><td class="num muted">${avg}</td></tr>`;
   }).join("");
-  return `<section><h2>${title}</h2><table><thead><tr><th>Test</th><th>Every run</th><th class="num">Passed</th><th class="num">Avg</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  return `<section><h2>${title}</h2><div class="tw"><table><thead><tr><th>Test</th><th>Every run</th><th class="num">Passed</th><th class="num">Avg</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
 function causes(run: VerifyRun) {
@@ -126,7 +126,7 @@ function shadowSection(run: VerifyRun | null) {
   const rows = Object.entries(run.shadow.byEndpoint).sort((a, b) => b[1] - a[1])
     .map(([ep, n]) => `<tr><td><code>${esc(ep)}</code></td><td class="num">${n}</td></tr>`).join("");
   return `<section><h2>Shadow mode</h2><p><b>${run.shadow.faked}</b> risky request(s) in ${run.shadow.testsWithFakes} run(s) got a realistic fake success instead of reaching your server. The tests ran their real flow against real staging and nothing real happened.</p>
-  ${rows ? `<table><thead><tr><th>Endpoint</th><th class="num">Times faked</th></tr></thead><tbody>${rows}</tbody></table>` : ""}</section>`;
+  ${rows ? `<div class="tw"><table><thead><tr><th>Endpoint</th><th class="num">Times faked</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}</section>`;
 }
 
 function raceSection(races: HuntReport[]) {
@@ -188,7 +188,7 @@ section,.verdict{background:var(--card);border:1px solid var(--line);border-radi
 .label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .value{font-size:34px;font-weight:750;letter-spacing:-.02em;margin:2px 0}.sub{font-size:13px;color:var(--muted)}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:600}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:600}
 td,th{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}.num{text-align:right;white-space:nowrap}
 .tname{font-weight:600}.fname{font-size:12px;color:var(--muted)}.err{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--muted);margin-top:4px}
 .strip{display:flex;gap:3px;flex-wrap:wrap;max-width:320px}.sq{width:14px;height:14px;border-radius:3px}.sq.ok{background:var(--ok)}.sq.bad{background:var(--bad)}
