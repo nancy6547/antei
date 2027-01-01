@@ -230,6 +230,14 @@ Recurring failures (seen in 2+ recorded runs):
 - **Time**: each run shows its total test time, and each test shows recorded runs, test runs and test time in total.
 - **What it doesn't track:** the browser version, the app's own version, or CI machine load. If those changed between runs, a difference can come from them rather than from the test.
 
+## Workspace in your browser: `antei ui`
+
+```
+npx @nancys6549/antei ui
+```
+
+Opens a local workspace at `http://127.0.0.1:4747` for the project in the current folder: findings with the source line highlighted, the safe fix as a diff, saved runs with their before/after verdict, and recorded history. It only reads: fixes are applied with `antei fix --apply` in your terminal. It listens on 127.0.0.1 only and never serves files outside the project. `Ctrl+K` searches, `1`–`5` switch views, `j`/`k` step through findings.
+
 ## Compare two revisions: `antei compare`
 
 Run the same specs on a base revision and on your working tree, under the same conditions, and compare each test:

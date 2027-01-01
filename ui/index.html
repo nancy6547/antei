@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>antei workspace</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%2315151A'/%3E%3Cg transform='translate(106 106) scale(1.17)'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M120 46a82 82 0 1 0 0 164a82 82 0 1 0 0-164zm0 34a48 48 0 1 1 0 96a48 48 0 1 1 0-96z'/%3E%3Crect x='183' y='50' width='34' height='156' fill='%23fff'/%3E%3Crect x='92' y='120' width='56' height='16' rx='8' fill='%23E0533C'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#0B0B0E;--side:#0E0E12;--panel:#131318;--panel2:#17171D;--line:#23232A;--line2:#2E2E37;--ink:#F5F3EE;--dim:#A6A29A;--faint:#6B6862;--shu:#E0533C;--ok:#7BC47F;--warn:#E8B04A;--bad:#E8796A;
+--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit}code,pre,.mono{font-family:var(--mono)}
+a{color:inherit}
+.app{display:grid;grid-template-columns:232px 1fr;grid-template-rows:52px 1fr;height:100vh}
+/* sidebar */
+aside{grid-row:1/3;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:2px;overflow:auto}
+.logo{display:flex;align-items:center;gap:9px;padding:4px 10px 18px;font-weight:600;font-size:15px}.logo svg{width:22px;height:22px}
+.logo small{color:var(--faint);font-weight:500;font-size:11px;margin-left:auto;font-family:var(--mono)}
+.nav-h{color:var(--faint);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:16px 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:8px;padding:8px 10px;color:var(--dim);cursor:pointer;text-align:left}
+.nav:hover{background:var(--panel);color:var(--ink)}.nav.on{background:var(--panel2);color:var(--ink);box-shadow:inset 2px 0 0 var(--shu)}
+.nav svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav .k{margin-left:auto;font:10.5px var(--mono);color:var(--faint);border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 4px;line-height:1.4}
+.nav .n{margin-left:auto;font:11px var(--mono);background:var(--panel2);border:1px solid var(--line2);border-radius:99px;padding:0 7px;color:var(--dim)}
+.nav.soon{opacity:.55;cursor:default}.nav.soon:hover{background:none;color:var(--dim)}
+.pill{font:10px var(--sans);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line2);border-radius:99px;padding:1px 6px;color:var(--faint);margin-left:auto}
+.side-foot{margin-top:auto;padding:12px 10px 2px;color:var(--faint);font-size:12px;border-top:1px solid var(--line)}
+/* top bar */
+header{display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(11,11,14,.9);min-width:0}
+.proj{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev{display:flex;align-items:center;gap:7px;color:var(--dim);font:12.5px var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px 9px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}.dot.dirty{background:var(--warn)}
+.sp{flex:1}
+.kbtn{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:5px 8px 5px 11px;color:var(--faint);cursor:pointer;min-width:220px}
+.kbtn kbd,.kbd{font:11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--dim);margin-left:auto}
+.menu-btn{display:none;background:none;border:1px solid var(--line2);border-radius:8px;padding:5px 8px;cursor:pointer}
+/* main */
+main{overflow:auto;padding:26px 28px 60px;min-width:0}
+h1{font-size:22px;letter-spacing:-.02em;margin:0 0 4px}.lede{color:var(--dim);margin:0 0 22px;max-width:760px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1.3fr 1fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.card h3{font-size:13px;color:var(--dim);font-weight:500;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.metric{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}.metric small{font-size:13px;color:var(--faint);font-weight:500;margin-left:6px;letter-spacing:0}
+.sub{color:var(--faint);font-size:12.5px;margin-top:4px}
+.sev{display:inline-flex;align-items:center;gap:6px;font:12px var(--mono)}.sev i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.high i,.i-high{background:var(--shu)}.medium i,.i-medium{background:var(--warn)}.low i,.i-low{background:var(--faint)}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;display:flex}.bar span{display:block;height:100%}
+.rows .row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.rows .row:last-child{border-bottom:0}
+.rows .row .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link{background:none;border:0;padding:0;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}.link:hover{text-decoration-color:var(--shu)}
+.score{font:12px var(--mono);border-radius:6px;padding:1px 7px;border:1px solid var(--line2);color:var(--dim)}.score.hot{border-color:var(--shu);color:var(--ink)}
+.steps{counter-reset:s;margin:0;padding:0;list-style:none}.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--dim)}.steps li:last-child{border:0}
+.steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font:11px var(--mono);color:var(--dim)}
+.steps li.done::before{content:"✓";border-color:var(--ok);color:var(--ok)}.steps li.now::before{border-color:var(--shu);color:var(--shu)}.steps b{color:var(--ink);font-weight:600}
+.cmd{display:flex;align-items:center;gap:10px;background:#0E0E12;border:1px solid var(--line2);border-radius:8px;padding:7px 8px 7px 11px;font:12.5px var(--mono);margin-top:8px;overflow:hidden}
+.cmd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmd .p{flex:none;color:var(--shu)}
+.copy{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:2px 8px;font:11.5px var(--sans);color:var(--dim);cursor:pointer;flex:none}.copy:hover{color:var(--ink)}
+.empty{border:1px dashed var(--line2);border-radius:12px;padding:28px;text-align:center;color:var(--dim)}.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
+.empty .cmd{max-width:560px;margin:14px auto 0;text-align:left}
+/* findings */
+.split{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:14px;height:calc(100vh - 52px - 26px - 60px - 70px)}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto}
+.filters{display:flex;gap:6px;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.chip{background:transparent;border:1px solid var(--line2);color:var(--dim);border-radius:99px;padding:3px 10px;font-size:12px;cursor:pointer}.chip.on{color:var(--ink);border-color:var(--faint);background:var(--panel2)}
+.fgroup{padding:10px 12px 4px;color:var(--faint);font:11.5px var(--mono);display:flex;justify-content:space-between}
+.fitem{display:block;width:100%;text-align:left;background:none;border:0;border-left:2px solid transparent;padding:9px 12px;cursor:pointer;color:var(--dim)}
+.fitem:hover{background:var(--panel2)}.fitem.on{background:var(--panel2);border-left-color:var(--shu);color:var(--ink)}
+.fitem .t{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:500}.fitem .t i{width:7px;height:7px;border-radius:2px;flex:none}
+.fitem .m{font-size:12.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fitem .ln{margin-left:auto;font:11.5px var(--mono);color:var(--faint)}
+.viewer{display:grid;grid-template-rows:auto 1fr;gap:14px;min-height:0}
+.detail{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.detail h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:10px}.detail .where{font:12px var(--mono);color:var(--faint)}
+.detail p{color:var(--dim);margin:8px 0 0}
+.detail pre{background:#0E0E12;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0 0;white-space:pre-wrap;font-size:12.5px}
+.code{background:#0D0D11;border:1px solid var(--line);border-radius:12px;overflow:auto;font:12.5px/1.7 var(--mono);min-height:0}
+.code .l{display:flex;white-space:pre}.code .l .no{flex:none;width:52px;text-align:right;padding-right:14px;color:#4A4843;user-select:none}
+.code .l .tx{flex:1;padding-right:16px}.code .l.hit{background:rgba(224,83,60,.10)}.code .l.hit .no{color:var(--shu)}
+.code .l.sel{background:rgba(224,83,60,.22);box-shadow:inset 3px 0 0 var(--shu)}
+.code .c{color:#6E6B66}.code .s{color:#C9B48A}.code .kw{color:#E8A08F}
+.codehead{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0D0D11;font:12px var(--mono);color:var(--dim);z-index:1}
+/* diff */
+.diff{background:#0D0D11;border:1px solid var(--line);border-radius:12px;overflow:auto;font:12.5px/1.7 var(--mono)}
+.diff div{white-space:pre;padding:0 14px}.diff .a{background:rgba(123,196,127,.10);color:#A9DDAB}.diff .d{background:rgba(232,121,106,.10);color:#F0A59A}.diff .h{color:var(--faint);padding-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--faint);font-weight:500;font-size:12px}td.num,th.num{text-align:right;font-family:var(--mono)}
+.verdict{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.02em;border-radius:8px;padding:5px 11px;border:1px solid}
+.v-SUPPORTED{color:var(--ok);border-color:rgba(123,196,127,.4);background:rgba(123,196,127,.08)}.v-REJECTED{color:var(--bad);border-color:rgba(232,121,106,.4);background:rgba(232,121,106,.08)}.v-INCONCLUSIVE{color:var(--warn);border-color:rgba(232,176,74,.4);background:rgba(232,176,74,.08)}
+.rate{display:flex;align-items:center;gap:10px}.rate .bar{flex:1;min-width:80px}
+.tag{font:11.5px var(--mono);color:var(--dim);background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.note{color:var(--faint);font-size:12.5px;margin-top:10px}
+/* palette */
+.pal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:50}
+.pal.open{display:flex}
+.pal-box{width:min(620px,92vw);background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.pal input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);padding:16px 18px;color:var(--ink);font:15px var(--sans);outline:0}
+.pal-list{max-height:50vh;overflow:auto;padding:6px}
+.pal-item{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;border-radius:8px;padding:9px 12px;cursor:pointer;color:var(--dim);text-align:left}
+.pal-item.on{background:var(--panel2);color:var(--ink)}.pal-item .kind{margin-left:auto;font:11px var(--mono);color:var(--faint)}
+.loading{color:var(--faint);padding:40px 0}
+.snap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin:0 0 20px;color:var(--dim);font-size:13px}.snap .sp{flex:1}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px 14px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g2{grid-template-columns:1fr}}
+@media(max-width:860px){.app{grid-template-columns:1fr}aside{position:fixed;inset:52px auto 0 0;width:250px;z-index:40;transform:translateX(-100%);transition:transform .2s}aside.open{transform:none}
+.menu-btn{display:block}.kbtn{min-width:0}.kbtn .lbl{display:none}.split{grid-template-columns:1fr;height:auto}.list{max-height:46vh}.code{max-height:70vh}main{padding:20px 16px 60px}.rev .br{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="side">
+  <div class="logo"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#F5F3EE" fill-rule="evenodd" d="M120 46a82 82 0 1 0 0 164a82 82 0 1 0 0-164zm0 34a48 48 0 1 1 0 96a48 48 0 1 1 0-96z"/><rect x="183" y="50" width="34" height="156" fill="#F5F3EE"/><rect x="92" y="120" width="56" height="16" rx="8" fill="#E0533C"/></svg>antei<small id="ver"></small></div>
+  <button class="nav" data-view="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview<span class="k">1</span></button>
+  <button class="nav" data-view="findings"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Findings<span class="n" id="n-findings">·</span></button>
+  <button class="nav" data-view="fixes"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><path d="M17 15l2 2 4-4"/></svg>Fix review<span class="k">3</span></button>
+  <button class="nav" data-view="runs"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Runs &amp; verdicts<span class="n" id="n-runs">·</span></button>
+  <button class="nav" data-view="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History<span class="k">5</span></button>
+  <div class="nav-h">In the CLI today</div>
+  <button class="nav soon" title="Use antei verify / antei compare in your terminal"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>Live runs<span class="pill">CLI</span></button>
+  <button class="nav soon" title="Use npx playwright show-trace"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg>Browser debugger<span class="pill">planned</span></button>
+  <button class="nav soon" title="Use antei fix <spec> --ai"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/></svg>AI fix review<span class="pill">CLI</span></button>
+  <div class="side-foot">Local and read-only. Nothing leaves this machine.</div>
+</aside>
+<header>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+  <div class="proj" id="proj">…</div>
+  <div class="rev" id="rev" hidden><span class="dot" id="dot"></span><span class="br" id="branch"></span><span id="commit"></span></div>
+  <div class="sp"></div>
+  <button class="kbtn" id="kbtn"><span class="lbl">Search files and views</span><kbd>Ctrl K</kbd></button>
+</header>
+<main id="main"><div class="loading">Reading your project…</div></main>
+</div>
+<div class="pal" id="pal"><div class="pal-box"><input id="pal-in" placeholder="Jump to a view or a spec file…" autocomplete="off"><div class="pal-list" id="pal-list"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const cache = {};
+const SNAP = window.ANTEI_SNAPSHOT || null;
+const api = async (p) => {
+  if (cache[p]) return cache[p];
+  if (SNAP) {
+    const u = new URL(p, "http://x"); const k = u.pathname.replace("/api/", "");
+    if (k === "source") { const f = SNAP.sources[u.searchParams.get("file")]; if (!f) throw new Error("This file isn't part of the snapshot."); return (cache[p] = f); }
+    if (!(k in SNAP)) throw new Error("not in snapshot"); return (cache[p] = SNAP[k]);
+  }
+  const r = await fetch(p); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return (cache[p] = j);
+};
+const main = $("#main");
+const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1500); };
+const cmd = (c) => `<div class="cmd"><span class="p">$</span><span>${esc(c)}</span><button class="copy" data-copy="${esc(c)}">copy</button></div>`;
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) { navigator.clipboard?.writeText(b.dataset.copy).then(() => toast("Copied"), () => toast(b.dataset.copy)); } });
+const pct = (x) => x == null ? "–" : Math.round(x * 100) + "%";
+const rateBar = (p, lo, hi) => `<div class="bar" title="95% range ${pct(lo)}–${pct(hi)}"><span style="width:${(p || 0) * 100}%;background:${p >= 0.999 ? "var(--ok)" : p >= 0.8 ? "var(--warn)" : "var(--shu)"}"></span></div>`;
+const secs = (x) => x == null ? "–" : (Math.round(x * 10) / 10) + "s";
+const when = (s) => { try { return new Date(s).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); } catch { return s; } };
+const spec = (f) => `npx @nancys6549/antei`;
+
+let P = null, A = null;
+const views = { overview, findings, fixes, runs, history: historyView };
+const order = ["overview", "findings", "fixes", "runs", "history"];
+
+function snapBanner() {
+  if (!SNAP || !SNAP.meta) return "";
+  const m = SNAP.meta;
+  return `<div class="snap"><span class="tag" style="color:var(--shu);border-color:rgba(224,83,60,.4)">Recorded snapshot</span><span>${esc(m.text)}</span><span class="sp"></span><a class="copy" href="${esc(m.installUrl || "docs.html#install")}" style="text-decoration:none">Run it on your repo</a></div>`;
+}
+function route() {
+  const h = location.hash.replace(/^#\/?/, "");
+  const [v, q] = h.split("?");
+  const params = new URLSearchParams(q || "");
+  const view = views[v] ? v : "overview";
+  document.querySelectorAll(".nav[data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
+  $("#side").classList.remove("open");
+  main.scrollTop = 0;
+  views[view](params).then(() => { if (SNAP) main.insertAdjacentHTML("afterbegin", snapBanner()); }).catch((e) => { main.innerHTML = `<div class="empty"><b>Something went wrong</b>${esc(e.message)}</div>`; });
+}
+const go = (view, params) => { location.hash = "/" + view + (params ? "?" + new URLSearchParams(params) : ""); };
+document.querySelectorAll(".nav[data-view]").forEach((b) => b.addEventListener("click", () => go(b.dataset.view)));
+addEventListener("hashchange", route);
+$("#menu").onclick = () => $("#side").classList.toggle("open");
+
+async function boot() {
+  if (SNAP) { const f = document.querySelector(".side-foot"); if (f) f.textContent = "A recorded snapshot. Install antei to open the same workspace on your own repo, locally."; }
+  try { P = await api("/api/project"); } catch (e) { main.innerHTML = `<div class="empty"><b>Can't reach antei</b>Is <code>antei ui</code> still running in your terminal?</div>`; return; }
+  $("#proj").textContent = P.name;
+  $("#ver").textContent = P.antei ? "v" + P.antei : "";
+  if (P.git.commit) { $("#rev").hidden = false; $("#branch").textContent = P.git.branch || ""; $("#commit").textContent = P.git.commit; $("#dot").classList.toggle("dirty", P.git.dirty); $("#rev").title = P.git.dirty ? "uncommitted changes" : "clean"; }
+  document.title = `${P.name} · antei`;
+  if (P.supported) api("/api/audit").then((a) => { A = a; $("#n-findings").textContent = a.findings; }).catch(() => {});
+  api("/api/runs").then((r) => { $("#n-runs").textContent = r.runs.length; }).catch(() => {});
+  route();
+}
+
+/* ---------- overview ---------- */
+async function overview() {
+  if (!P.supported) { main.innerHTML = `<h1>${esc(P.name)}</h1><div class="empty"><b>No Playwright tests found</b>${esc(P.reason)}${cmd("cd path/to/your/project && npx @nancys6549/antei ui")}</div>`; return; }
+  main.innerHTML = `<div class="loading">Scanning ${P.specs.length} spec files…</div>`;
+  const [a, r, h] = await Promise.all([api("/api/audit"), api("/api/runs"), api("/api/history")]);
+  A = a;
+  const top = a.files.filter((f) => f.findings.some((x) => !x.intentional)).slice(0, 6);
+  const rules = Object.entries(a.byRule).sort((x, y) => y[1] - x[1]);
+  const maxRule = Math.max(1, ...rules.map((x) => x[1]));
+  const titles = {}; for (const f of [...a.files.flatMap((f) => f.findings), ...a.config]) titles[f.rule] = f.title;
+  const hasBefore = r.runs.some((x) => x.label === "before"), hasAfter = r.runs.some((x) => x.label === "after");
+  const topFile = top[0]?.file;
+  const stepsHtml = `<ol class="steps">
+    <li class="done"><div><b>Scan the suite.</b> ${a.findings} likely flake causes in ${a.specs} spec files, in ${a.ms} ms.</div></li>
+    <li class="${hasBefore ? "done" : "now"}"><div><b>Measure a flaky test</b> with retries off, before changing it.${hasBefore ? "" : cmd(`npx @nancys6549/antei verify ${topFile || "tests/your.spec.ts"} --repeat 20`)}</div></li>
+    <li class="${hasAfter ? "done" : hasBefore ? "now" : ""}"><div><b>Fix it</b> (see <button class="link" data-go="fixes">Fix review</button>) and <b>measure again</b> with the same settings.${hasBefore && !hasAfter ? cmd(`npx @nancys6549/antei verify ${topFile || "tests/your.spec.ts"} --repeat 20`) : ""}</div></li>
+    <li class="${r.comparison ? "done" : ""}"><div><b>Read the verdict</b> in <button class="link" data-go="runs">Runs &amp; verdicts</button>: SUPPORTED, INCONCLUSIVE or REJECTED.</div></li>
+  </ol>`;
+  main.innerHTML = `
+  <h1>Overview</h1><p class="lede">What antei found in <b>${esc(P.name)}</b>, read from your code and the runs saved in <code>.antei/</code>. A finding is a likely cause, not proof: the verdict comes from measured runs.</p>
+  <div class="grid g4">
+    <div class="card"><h3>Spec files</h3><div class="metric">${a.specs}</div><div class="sub">${esc(P.configs[0] || "no playwright.config found")}</div></div>
+    <div class="card"><h3>Findings</h3><div class="metric">${a.findings}</div><div class="sub"><span class="sev high"><i></i>${a.high} high</span> &nbsp; <span class="sev medium"><i></i>${a.medium} medium</span> &nbsp; <span class="sev low"><i></i>${a.low} low</span></div></div>
+    <div class="card"><h3>Saved runs</h3><div class="metric">${r.runs.length}</div><div class="sub">${r.comparison ? "before/after verdict ready" : r.runs.length ? "no before/after pair yet" : "none yet"}</div></div>
+    <div class="card"><h3>Playwright</h3><div class="metric" style="font-size:22px">${esc(P.playwright.installed || P.playwright.declared || "not installed")}</div><div class="sub">${P.playwright.installed ? (P.playwright.declared ? "package.json: " + esc(P.playwright.declared) : "not in package.json") : P.playwright.declared ? "declared in package.json" : "run npm install"}${P.importsAntei ? " · stress/shadow ready" : ""}</div></div>
+  </div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3>Most flake-prone files <span class="sub" style="margin:0 0 0 auto">risk 0–100</span></h3><div class="rows">${top.length ? top.map((f) => `<div class="row"><span class="score ${f.score >= 30 ? "hot" : ""}">${f.score}</span><span class="grow"><button class="link" data-go="findings" data-file="${esc(f.file)}">${esc(f.file)}</button></span><span class="sub" style="margin:0">${f.findings.filter((x) => !x.intentional).length} findings</span></div>`).join("") : `<div class="sub">No known flaky patterns. Nice.</div>`}</div></div>
+    <div class="card"><h3>Next steps</h3>${stepsHtml}</div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>What the findings are</h3><div class="rows">${rules.length ? rules.map(([k, n]) => `<div class="row"><span class="grow">${esc(titles[k] || k)}</span><div class="bar" style="width:40%"><span style="width:${n / maxRule * 100}%;background:var(--shu)"></span></div><span class="mono sub" style="margin:0;width:28px;text-align:right">${n}</span></div>`).join("") : `<div class="sub">Nothing found.</div>`}</div></div>
+    <div class="card"><h3>Recorded history</h3>${h.entries ? `<div class="metric">${h.tests.length}<small>tests across ${h.entries} recorded runs</small></div><p class="sub">Open <button class="link" data-go="history">History</button> for pass rates over time and failures that keep coming back.</p>` : `<div class="sub" style="margin-bottom:6px">No recorded runs yet. Add <code>--record</code> to keep every verify run:</div>${cmd("npx @nancys6549/antei verify " + (topFile || "tests/your.spec.ts") + " --record")}`}</div>
+  </div>`;
+  bindGo();
+}
+function bindGo() { main.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go, b.dataset.file ? { file: b.dataset.file, ...(b.dataset.line ? { line: b.dataset.line } : {}) } : null))); }
+
+/* ---------- code viewer ---------- */
+function highlight(line) {
+  let s = esc(line);
+  s = s.replace(/(\/\/.*)$/, '<span class="c">$1</span>');
+  s = s.replace(/(&quot;[^&]*?&quot;|'[^']*?'|`[^`]*?`)/g, '<span class="s">$1</span>');
+  s = s.replace(/\b(await|async|const|let|return|import|from|export|test|expect)\b/g, '<span class="kw">$1</span>');
+  return s;
+}
+function codeView(src, hits, sel) {
+  const lines = src.code.split(/\r?\n/);
+  const hitSet = new Set(hits);
+  return `<div class="code" id="code"><div class="codehead"><span>${esc(src.file)}</span><span class="sp"></span><span>${lines.length} lines</span></div>${lines.map((l, i) => `<div class="l${hitSet.has(i + 1) ? " hit" : ""}${sel === i + 1 ? " sel" : ""}" data-n="${i + 1}"><span class="no">${i + 1}</span><span class="tx">${highlight(l) || " "}</span></div>`).join("")}</div>`;
+}
+function scrollToLine(n) { const el = document.querySelector(`#code .l[data-n="${n}"]`); if (el) el.scrollIntoView({ block: "center" }); }
+
+/* ---------- findings ---------- */
+let fsev = "all";
+async function findings(params) {
+  if (!P.supported) return overview();
+  const a = A || (A = await api("/api/audit"));
+  const all = [...a.files.flatMap((f) => f.findings), ...a.config];
+  const list = all.filter((f) => !f.intentional && (fsev === "all" || f.severity === fsev));
+  let file = params.get("file"), line = +params.get("line") || 0;
+  let cur = list.find((f) => f.file === file && (!line || f.line === line)) || list.find((f) => f.file === file) || list[0];
+  if (!cur) { main.innerHTML = `<h1>Findings</h1><div class="empty"><b>No known flaky patterns</b>antei's scan found nothing to flag${fsev !== "all" ? " at this severity" : ""}. Flakes from the app, data or CI only show up in real runs.${cmd("npx @nancys6549/antei verify tests/your.spec.ts --repeat 20")}</div>`; return; }
+  const groups = {}; for (const f of list) (groups[f.file] ||= []).push(f);
+  main.innerHTML = `<h1>Findings</h1><p class="lede">Each one is a likely cause with the exact line. Use <span class="kbd">j</span> <span class="kbd">k</span> to move through them.</p>
+  <div class="split"><div class="list" id="flist"><div class="filters">${["all", "high", "medium", "low"].map((s) => `<button class="chip ${fsev === s ? "on" : ""}" data-sev="${s}">${s === "all" ? "All " + all.filter((f) => !f.intentional).length : s}</button>`).join("")}</div>
+  ${Object.entries(groups).map(([f, fs]) => `<div class="fgroup"><span>${esc(f)}</span><span>${fs.length}</span></div>${fs.map((x) => `<button class="fitem ${x === cur ? "on" : ""}" data-f="${esc(x.file)}" data-l="${x.line}"><div class="t"><i class="i-${x.severity}"></i>${esc(x.title)}<span class="ln">:${x.line}</span></div><div class="m">${esc(x.message)}</div></button>`).join("")}`).join("")}
+  </div><div class="viewer" id="viewer"><div class="loading">Loading…</div></div></div>`;
+  main.querySelectorAll("[data-sev]").forEach((b) => b.onclick = () => { fsev = b.dataset.sev; findings(new URLSearchParams()); });
+  main.querySelectorAll(".fitem").forEach((b) => b.onclick = () => { history.replaceState(null, "", `#/findings?file=${encodeURIComponent(b.dataset.f)}&line=${b.dataset.l}`); showFinding(list.find((x) => x.file === b.dataset.f && x.line === +b.dataset.l), list); main.querySelectorAll(".fitem").forEach((x) => x.classList.toggle("on", x === b)); });
+  main.querySelector(".fitem.on")?.scrollIntoView({ block: "nearest" });
+  showFinding(cur, list);
+}
+async function showFinding(f, list) {
+  const v = $("#viewer");
+  const src = await api("/api/source?file=" + encodeURIComponent(f.file));
+  const sug = (src.suggestions || []).find((s) => s.line === f.line);
+  const hits = list.filter((x) => x.file === f.file).map((x) => x.line);
+  v.innerHTML = `<div class="detail"><h2><span class="sev ${f.severity}"><i></i>${f.severity}</span>${esc(f.title)}</h2><div class="where">${esc(f.file)}:${f.line}</div><p>${esc(f.message)}</p>${f.why ? `<p>${esc(f.why)}</p>` : ""}${sug ? `<pre>${esc(sug.suggestion)}</pre>` : ""}${f.fixable ? `<p>A safe automatic fix exists. <button class="link" data-go="fixes" data-file="${esc(f.file)}">Review it</button></p>` : ""}</div>${codeView(src, hits, f.line)}`;
+  bindGo(); scrollToLine(f.line);
+}
+document.addEventListener("keydown", (e) => {
+  if ($("#pal").classList.contains("open") || /input|textarea/i.test(document.activeElement.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") return;
+  if (e.key === "j" || e.key === "k") { const items = [...document.querySelectorAll(".fitem")]; if (!items.length) return; const i = items.findIndex((x) => x.classList.contains("on")); const n = items[Math.max(0, Math.min(items.length - 1, i + (e.key === "j" ? 1 : -1)))]; n.click(); n.scrollIntoView({ block: "nearest" }); e.preventDefault(); }
+  if (/^[1-5]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) go(order[+e.key - 1]);
+});
+
+/* ---------- fix review ---------- */
+async function fixes(params) {
+  if (!P.supported) return overview();
+  const a = A || (A = await api("/api/audit"));
+  const fixable = a.files.filter((f) => f.findings.some((x) => x.fixable && !x.intentional));
+  const withSug = a.files.filter((f) => f.findings.some((x) => !x.intentional));
+  const asked = params.get("file");
+  const file = (asked && withSug.some((f) => f.file === asked) ? asked : null) || fixable[0]?.file || withSug[0]?.file;
+  if (!file) { main.innerHTML = `<h1>Fix review</h1><div class="empty"><b>Nothing to fix from the code scan</b>No findings in this project.</div>`; return; }
+  main.innerHTML = `<h1>Fix review</h1><p class="lede">Safe automatic fixes only add a missing <code>await</code> and never touch waits, locators or assertions. Everything else is a suggestion for you to apply. Nothing is written from here.</p>
+  <div class="grid" style="grid-template-columns:minmax(240px,300px) 1fr"><div class="list" style="max-height:70vh">${withSug.map((f) => `<button class="fitem ${f.file === file ? "on" : ""}" data-file="${esc(f.file)}"><div class="t">${esc(f.file.split("/").pop())}<span class="ln">${f.findings.some((x) => x.fixable) ? "auto-fix" : ""}</span></div><div class="m">${esc(f.file)}</div></button>`).join("")}</div><div id="fixpane"><div class="loading">Loading…</div></div></div>`;
+  main.querySelectorAll(".fitem").forEach((b) => b.onclick = () => go("fixes", { file: b.dataset.file }));
+  const src = await api("/api/source?file=" + encodeURIComponent(file));
+  const diff = src.diff ? src.diff.split("\n").map((l) => `<div class="${l[0] === "+" && !l.startsWith("+++") ? "a" : l[0] === "-" && !l.startsWith("---") ? "d" : l.startsWith("@@") ? "h" : ""}">${esc(l) || " "}</div>`).join("") : "";
+  $("#fixpane").innerHTML = `
+   <div class="card"><h3>Safe automatic fix ${src.fixable ? `<span class="tag">${src.findings.length} change${src.findings.length === 1 ? "" : "s"}</span>` : ""}</h3>${src.fixable ? `<div class="diff">${diff}</div><p class="note">Apply it in your terminal, then measure before and after:</p>${cmd(`npx @nancys6549/antei fix ${file} --apply`)}` : `<div class="sub">No automatic fix for this file. See the suggestions below.</div>`}</div>
+   <div class="card" style="margin-top:14px"><h3>Suggestions <span class="tag">${src.suggestions.length}</span></h3>${src.suggestions.length ? src.suggestions.map((s) => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(s.title)}</b> <button class="link mono" data-go="findings" data-file="${esc(file)}" data-line="${s.line}">line ${s.line}</button></div><pre style="background:#0E0E12;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0 0;white-space:pre-wrap;font-size:12.5px">${esc(s.suggestion)}</pre></div>`).join("") : `<div class="sub">None.</div>`}
+   <p class="note">Want a model to propose the rest? It rejects unsafe changes and only applies a fix that measures SUPPORTED:</p>${cmd(`npx @nancys6549/antei fix ${file} --ai --repeat 10`)}</div>
+   <div class="card" style="margin-top:14px"><h3>Prove it</h3><div class="sub">Compare your working tree with main under the same conditions:</div>${cmd(`npx @nancys6549/antei compare main ${file} --repeat 20 --html report.html`)}</div>`;
+  bindGo();
+}
+
+/* ---------- runs ---------- */
+async function runs() {
+  const r = await api("/api/runs");
+  if (!r.runs.length) { main.innerHTML = `<h1>Runs &amp; verdicts</h1><div class="empty"><b>No saved runs yet</b>Measure a test with retries off. The first run is saved as "before", the next as "after", and antei gives a verdict.${cmd("npx @nancys6549/antei verify " + (A?.files[0]?.file || "tests/your.spec.ts") + " --repeat 20")}</div>`; return; }
+  const c = r.comparison;
+  let verdictHtml = "";
+  if (c && c.comparison) {
+    const v = c.comparison, b = r.details.before, a = r.details.after;
+    const side = (x, name) => `<div class="card"><h3>${name} <span class="tag">${esc(x.label)}</span><span class="sub" style="margin:0 0 0 auto">${esc(when(x.when))}</span></h3><div class="metric">${x.totals.passed}/${x.totals.runs}<small>runs passed</small></div><div class="rate" style="margin-top:10px">${rateBar(x.totals.passRate, ...(x.totals.passRateInterval95 || []))}<span class="mono sub" style="margin:0">${pct(x.totals.passRate)}</span></div><div class="sub">95% range ${pct(x.totals.passRateInterval95?.[0])}–${pct(x.totals.passRateInterval95?.[1])} · ${secs(x.durationSeconds)} · ${esc(x.conditions?.workers ?? 1)} worker(s), retries ${esc(x.conditions?.retries ?? 0)}</div></div>`;
+    verdictHtml = `<div class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span class="verdict v-${esc(v.verdict)}">${esc(v.verdict)}</span><span style="color:var(--dim)">${esc(v.reason || "")}</span></div>${v.pValue != null ? `<div class="note">p = ${esc(v.pValue)}${v.failureRateBelow95 != null ? ` · with 0 failures, the failure rate is likely below ${pct(v.failureRateBelow95)}, not zero` : ""}${v.suggestRuns ? ` · run about ${v.suggestRuns} times to tell` : ""}</div>` : ""}</div>
+    <div class="grid g2">${side(b, "Before")}${side(a, "After")}</div>
+    ${(v.signaturesGone?.length || v.signaturesNew?.length) ? `<div class="card" style="margin-top:14px"><h3>Failure signatures</h3>${(v.signaturesGone || []).map((s) => `<div class="row" style="display:flex;gap:10px;padding:6px 0"><span class="tag" style="color:var(--ok)">gone</span><span class="mono sub" style="margin:0">${esc(s.signature || s)}</span></div>`).join("")}${(v.signaturesNew || []).map((s) => `<div class="row" style="display:flex;gap:10px;padding:6px 0"><span class="tag" style="color:var(--bad)">new</span><span class="mono sub" style="margin:0">${esc(s.signature || s)}</span></div>`).join("")}</div>` : ""}`;
+  } else {
+    verdictHtml = `<div class="empty" style="margin-bottom:14px"><b>No before/after pair yet</b>Fix the test, then run verify again: it's saved as "after" and compared with "before".</div>`;
+  }
+  const rows = r.runs.map((x) => `<tr><td><span class="tag">${esc(x.label)}</span></td><td>${esc(when(x.when))}</td><td class="num">${x.passed}/${x.runs}</td><td class="num">${x.failed}</td><td class="num">${x.tests}</td><td class="num">${secs(x.durationSeconds)}</td><td class="mono sub" style="margin:0">${esc(x.conditions?.workers ?? 1)}w · retries ${esc(x.conditions?.retries ?? 0)}${x.conditions?.stressMs ? " · stress" : ""}${x.conditions?.shadow ? " · shadow" : ""}</td></tr>`).join("");
+  const last = r.details[r.runs[0].label];
+  main.innerHTML = `<h1>Runs &amp; verdicts</h1><p class="lede">Runs saved by <code>antei verify</code> in <code>.antei/</code>. Passing runs don't prove a test is never flaky: the verdict tells you how sure you can be.</p>${verdictHtml}
+  <div class="card" style="margin-top:14px"><h3>All saved runs</h3><div style="overflow:auto"><table><thead><tr><th>Label</th><th>When</th><th class="num">Passed</th><th class="num">Failed</th><th class="num">Tests</th><th class="num">Time</th><th>Conditions</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="card" style="margin-top:14px"><h3>Per test in the latest run <span class="tag">${esc(last.label)}</span></h3><div style="overflow:auto"><table><thead><tr><th>Test</th><th>File</th><th>Pass rate</th><th class="num">Runs</th></tr></thead><tbody>${last.tests.map((t) => `<tr><td>${esc(t.title)}</td><td class="mono sub" style="margin:0">${esc(t.file)}</td><td><div class="rate">${rateBar(t.passRate, ...(t.passRateInterval95 || []))}<span class="mono sub" style="margin:0;width:40px">${pct(t.passRate)}</span></div></td><td class="num">${t.passed}/${t.runs}</td></tr>`).join("")}</tbody></table></div>
+  ${last.failureSignatures?.length ? `<p class="note">Failure signatures: ${last.failureSignatures.map((s) => `<span class="tag">${esc(s.count)}× ${esc(s.signature)}</span>`).join(" ")}</p>` : ""}</div>
+  <div class="card" style="margin-top:14px"><h3>Export</h3><div class="sub">PR-ready Markdown or the full HTML report:</div>${cmd("npx @nancys6549/antei report --out flake-proof.html")}${cmd("npx @nancys6549/antei history --md pr-summary.md")}</div>`;
+}
+
+/* ---------- history ---------- */
+async function historyView() {
+  const h = await api("/api/history");
+  if (!h.entries) { main.innerHTML = `<h1>History</h1><div class="empty"><b>No recorded runs yet</b>Add <code>--record</code> to verify or compare and every run is kept in <code>.antei/history.jsonl</code>, on this machine only.${cmd("npx @nancys6549/antei verify tests/your.spec.ts --repeat 20 --record")}</div>`; return; }
+  main.innerHTML = `<h1>History</h1><p class="lede">${h.entries} recorded runs${h.skipped ? ` (${h.skipped} line(s) skipped${h.newer ? ", written by a newer antei" : ""})` : ""}. Runs are only compared when their conditions match.</p>
+  ${h.tests.map((t) => {
+    const l = t.latest || {};
+    return `<div class="card" style="margin-bottom:14px"><h3 style="color:var(--ink);font-size:14px;font-weight:600">${esc(t.title)}<span class="sub mono" style="margin:0 0 0 auto">${esc(t.file)}</span></h3>
+    ${l.verdict ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span class="verdict v-${esc(l.verdict)}" style="padding:2px 9px;font-size:12px">${esc(l.verdict)}</span><span class="sub" style="margin:0">latest vs ${esc(when(l.comparedWith))}: ${esc(l.reason)}</span></div>` : l.notCompared ? `<div class="sub" style="margin-bottom:8px">${esc(l.notCompared)}</div>` : ""}
+    <div style="overflow:auto"><table><thead><tr><th>When</th><th>Label</th><th>Commit</th><th>Pass rate</th><th class="num">Runs</th><th class="num">Time</th><th>Conditions</th></tr></thead><tbody>${t.runs.slice().reverse().map((x) => `<tr><td>${esc(when(x.when))}</td><td><span class="tag">${esc(x.label)}</span></td><td class="mono sub" style="margin:0">${esc(x.commit || "–")}${x.specsEdited ? " *" : ""}</td><td><div class="rate">${rateBar(x.passRate, ...(x.interval95 || []))}<span class="mono sub" style="margin:0;width:40px">${pct(x.passRate)}</span></div></td><td class="num">${x.passed}/${x.runs}</td><td class="num">${secs(x.seconds)}</td><td class="mono sub" style="margin:0">${esc(x.conditions)}</td></tr>`).join("")}</tbody></table></div>
+    ${t.recurring.length ? `<p class="note">Keeps coming back: ${t.recurring.map((r) => `<span class="tag" title="first ${esc(r.firstSeen)}, last ${esc(r.lastSeen)}">${esc(r.signature)} · ${r.runsSeenIn} runs${r.inLatest ? " · in latest" : ""}</span>`).join(" ")}</p>` : ""}</div>`;
+  }).join("")}`;
+}
+
+/* ---------- command palette ---------- */
+const pal = $("#pal"), pin = $("#pal-in"), plist = $("#pal-list");
+let pitems = [], psel = 0;
+function openPal() {
+  pal.classList.add("open"); pin.value = ""; renderPal(); setTimeout(() => pin.focus(), 0);
+}
+function renderPal() {
+  const q = pin.value.toLowerCase();
+  const base = [["Overview", "overview"], ["Findings", "findings"], ["Fix review", "fixes"], ["Runs & verdicts", "runs"], ["History", "history"]].map(([t, v]) => ({ t, kind: "view", run: () => go(v) }));
+  const files = (P?.specs || []).map((f) => ({ t: f, kind: "spec", run: () => go("findings", { file: f }) }));
+  pitems = [...base, ...files].filter((x) => x.t.toLowerCase().includes(q)).slice(0, 40);
+  psel = Math.min(psel, Math.max(0, pitems.length - 1));
+  plist.innerHTML = pitems.map((x, i) => `<button class="pal-item ${i === psel ? "on" : ""}" data-i="${i}">${esc(x.t)}<span class="kind">${x.kind}</span></button>`).join("") || `<div class="sub" style="padding:12px">No match</div>`;
+  plist.querySelectorAll(".pal-item").forEach((b) => b.onclick = () => { closePal(); pitems[+b.dataset.i].run(); });
+}
+const closePal = () => pal.classList.remove("open");
+pin.addEventListener("input", () => { psel = 0; renderPal(); });
+pin.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") { psel = Math.min(pitems.length - 1, psel + 1); renderPal(); e.preventDefault(); }
+  else if (e.key === "ArrowUp") { psel = Math.max(0, psel - 1); renderPal(); e.preventDefault(); }
+  else if (e.key === "Enter" && pitems[psel]) { closePal(); pitems[psel].run(); }
+  else if (e.key === "Escape") closePal();
+});
+pal.addEventListener("click", (e) => { if (e.target === pal) closePal(); });
+$("#kbtn").onclick = openPal;
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.classList.contains("open") ? closePal() : openPal(); } });
+
+boot();
+})();
+</script>
+</body>
+</html>

@@ -80,6 +80,10 @@ const HELP = `antei: find, fix and prove flaky Playwright tests
                                      rates with ranges, latest vs the last matching run, recurring failures
   antei report [--out flake-proof.html]
                                      self-contained before/after report from your verify runs
+  antei ui [dir] [--port 4747] [--no-open]
+                                     local workspace in your browser: project, audit findings with the
+                                     source line, suggested fixes, saved runs with their verdict, history
+                                     (127.0.0.1 only, read-only, nothing leaves your machine)
 `;
 
 const argv = process.argv.slice(2);
@@ -93,7 +97,7 @@ const opt = (name: string, def?: string) => {
 // Catch typos before anything runs: an ignored --repat 5 would silently run 10x and overwrite the saved result.
 const KNOWN_FLAGS = ["ai", "apply", "base", "budget", "check", "days", "dry", "fail-on", "json", "label", "md", "model", "name", "no-offer",
   "no-race", "out", "owner", "project", "reason", "record", "repeat", "replay", "seed", "shadow", "stress", "strict", "tries", "workers",
-  "experimental", "help", "version", "head", "fail-on-regression", "html", "max-minutes", "ci-cost-per-minute"];
+  "experimental", "help", "version", "head", "fail-on-regression", "html", "max-minutes", "ci-cost-per-minute", "port", "no-open"];
 function closest(word: string, words: string[]): string | null {
   const dist = (a: string, b: string) => {
     const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -123,7 +127,7 @@ export function checkArgs(args: string[]): string | null {
       return `--${name} needs a whole number${min > 0 ? ` of at least ${min}` : ""}, got ${v === undefined || v.startsWith("--") ? "nothing" : `"${v}"`}\n  nothing was run.`;
     return null;
   };
-  for (const [n, min] of [["repeat", 1], ["workers", 1], ["tries", 1], ["budget", 1], ["days", 1], ["seed", 0], ["max-minutes", 1]] as const) {
+  for (const [n, min] of [["repeat", 1], ["workers", 1], ["tries", 1], ["budget", 1], ["days", 1], ["seed", 0], ["max-minutes", 1], ["port", 0]] as const) {
     const err = int(n, min); if (err) return err;
   }
   const g = args.indexOf("-g");
@@ -154,10 +158,23 @@ function writeOut(file: string, content: string, flagName = "out") {
   }
 }
 
+function doUi() {
+  const dir = positional[0] || ".";
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) { console.error(`antei ui: not a folder: ${dir}`); process.exit(2); }
+  const i = argv.indexOf("--port");
+  const port = i >= 0 ? Number(argv[i + 1]) : 4747;
+  const version = (() => { try { return require("../package.json").version; } catch { return undefined; } })();
+  const { startUi } = require("./ui/server") as typeof import("./ui/server");
+  startUi({ cwd: dir, port, open: !flag("no-open"), version }).catch((e: any) => {
+    console.error(e?.code === "EADDRINUSE" ? `antei ui: port ${port} is busy. Try --port ${port + 1}` : `antei ui: ${e?.message || e}`);
+    process.exit(2);
+  });
+}
+
 const positional = (() => {
   const out: string[] = [];
   for (let i = 1; i < argv.length; i++) {
-    if (argv[i].startsWith("--")) { if (["repeat", "label", "out", "project", "base", "fail-on", "reason", "owner", "days", "budget", "workers", "seed", "tries", "model", "name", "md", "head", "html", "max-minutes", "ci-cost-per-minute"].includes(argv[i].slice(2))) i++; continue; }
+    if (argv[i].startsWith("--")) { if (["repeat", "label", "out", "project", "base", "fail-on", "reason", "owner", "days", "budget", "workers", "seed", "tries", "model", "name", "md", "head", "html", "max-minutes", "ci-cost-per-minute", "port"].includes(argv[i].slice(2))) i++; continue; }
     if (argv[i] === "-g") { i++; continue; }
     out.push(argv[i]);
   }
@@ -752,6 +769,7 @@ switch (cmd) {
   case "audit": doAudit(positional[0] || "."); break;
   case "history": doHistory(positional[0]); break;
   case "compare": doCompare(); break;
+  case "ui": doUi(); break;
   case undefined: case "-h": case "--help": case "help": console.log(HELP); break;
   default: console.error(`antei: unknown command "${cmd}"\n\n${HELP}`); process.exit(2);
 }

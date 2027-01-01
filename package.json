@@ -9,11 +9,12 @@
   "types": "dist/index.d.ts",
   "files": [
     "dist",
-    "action.yml"
+    "action.yml",
+    "ui"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test test/scan.test.js test/fix.test.js test/verify.test.js test/ci.test.js test/quarantine.test.js test/race.test.js test/redact.test.js test/proof.test.js test/eslint.test.js test/aifix.test.js test/stats.test.js test/signature.test.js test/firstlook.test.js test/onboarding.test.js test/shadow-policy.test.js test/history.test.js test/journey.test.js test/compare.test.js",
+    "test": "npm run build && node --test test/scan.test.js test/fix.test.js test/verify.test.js test/ci.test.js test/quarantine.test.js test/race.test.js test/redact.test.js test/proof.test.js test/eslint.test.js test/aifix.test.js test/stats.test.js test/signature.test.js test/firstlook.test.js test/onboarding.test.js test/shadow-policy.test.js test/history.test.js test/journey.test.js test/compare.test.js test/ui.test.js",
     "prepublishOnly": "npm test"
   },
   "keywords": [

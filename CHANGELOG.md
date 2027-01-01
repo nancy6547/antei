@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **`antei ui`: a local workspace in your browser.** Run it in a Playwright project and it opens `http://127.0.0.1:4747` with five views over what antei already computes: an overview (spec files, findings by severity, most flake-prone files, next steps), findings with the exact source line highlighted and the suggested fix, fix review (the safe automatic diff plus suggestions, with the command to apply), runs and verdicts (saved `verify` runs, before/after with the verdict, 95% ranges, failure signatures gone or new, per-test pass rates), and history from `--record`. Keyboard: `1`–`5` switch views, `j`/`k` move through findings, `Ctrl+K` searches files and views.
+  - Read-only: nothing is written from the browser. It listens on 127.0.0.1 only, refuses requests whose Host header isn't local, and never serves a file outside the project folder.
+  - Features that live only in the CLI today (live runs, AI fixes) and the planned browser debugger are shown as such, not as working screens.
+  - `--port` (default 4747) and `--no-open`. 9 new tests (`test/ui.test.js`).
 - docs: fresh pre-registered benchmark (docs/benchmark-fresh.md, bench/fresh/): 25 of 26 pattern fixes flagged on 4 unseen repos with 0.4.9 frozen; 39 of 512 (8%) of all flaky fixes.
 
 ## 0.4.9 (released 1 Jan 2027)
