@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (released 2 Jan 2027)
 
 - **Fewer false alarms on deliberate sleeps.** A `waitForTimeout` is now marked intentional (kept as low, out of the risk score) when a comment next to it says why it is deliberate (for example `NOSONAR`, "intentional", "asserting the absence of…"), or when the next line checks that a value captured before the sleep has not changed (`const still = …; waitForTimeout(300); expect(…).toBe(still)`). A lint disable or "to prevent timeouts" comment does not count. Benchmark unchanged: 51/53 on the tuning set, 39/44 held out; on 9 real repos it removed 2 findings, both checked by hand as deliberate (Formbricks, Novu).
 - **`antei ui`: a local workspace in your browser.** Run it in a Playwright project and it opens `http://127.0.0.1:4747` with five views over what antei already computes: an overview (spec files, findings by severity, most flake-prone files, next steps), findings with the exact source line highlighted and the suggested fix, fix review (the safe automatic diff plus suggestions, with the command to apply), runs and verdicts (saved `verify` runs, before/after with the verdict, 95% ranges, failure signatures gone or new, per-test pass rates), and history from `--record`. Keyboard: `1`–`5` switch views, `j`/`k` move through findings, `Ctrl+K` searches files and views.

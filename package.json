@@ -1,6 +1,6 @@
 {
   "name": "@nancys6549/antei",
-  "version": "0.4.9",
+  "version": "0.5.0",
   "description": "Find likely flaky Playwright tests. Verify fixes with evidence: static scan, retries-off before/after verdicts, local reliability history",
   "bin": {
     "antei": "dist/cli.js"
