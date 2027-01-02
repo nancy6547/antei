@@ -333,3 +333,29 @@ test("x", async ({ app, page }) => {
   const res = scanFiles([path.join(d, "tests", "t.spec.ts")], path.join(d, "playwright.config.ts"));
   assert.deepStrictEqual(res.files[0].findings.filter((x) => x.rule === "non-retrying-assert").map((x) => x.line), [7]);
 });
+
+test("a sleep with a comment saying it's deliberate is left alone", () => {
+  const f = scanSource(`test('a', async ({ page }) => {\n  await page.click('#go');\n  await page.waitForTimeout(SETTLE_MS); // NOSONAR -- asserting the absence of auto-progress requires outwaiting its window\n  await expect(page.locator('.card')).toBeVisible();\n});`);
+  const s = f.find((x) => x.rule === "hard-sleep");
+  assert.equal(s.intentional, true);
+  assert.equal(s.severity, "low");
+});
+
+test("a lint disable or 'to prevent timeouts' comment does not excuse a sleep", () => {
+  for (const c of ["// eslint-disable-next-line playwright/no-wait-for-timeout", "// To prevent early timeouts", "// Wait for debounce"]) {
+    const f = scanSource(`test('a', async ({ page }) => {\n  await page.click('#go');\n  ${c}\n  await page.waitForTimeout(1000);\n  await expect(page.locator('.x')).toBeVisible();\n});`);
+    assert.equal(f.find((x) => x.rule === "hard-sleep").intentional, false, c);
+  }
+});
+
+test("a sleep before a 'nothing changed' check is left alone", () => {
+  const f = scanSource(`test('a', async ({ page }) => {\n  const still = await frame(page);\n  await page.mouse.move(20, 20);\n  await page.waitForTimeout(300);\n  expect(await frame(page)).toBe(still);\n});`);
+  const s = f.find((x) => x.rule === "hard-sleep");
+  assert.equal(s.intentional, true);
+  assert.match(s.message, /nothing changed/);
+});
+
+test("comparing to a value not captured before the sleep is still flagged", () => {
+  const f = scanSource(`test('a', async ({ page }) => {\n  await page.click('#go');\n  await page.waitForTimeout(300);\n  expect(await page.title()).toBe(expectedTitle);\n});`);
+  assert.equal(f.find((x) => x.rule === "hard-sleep").intentional, false);
+});

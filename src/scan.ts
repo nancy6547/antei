@@ -104,6 +104,30 @@ function codeAfter(stmt: ts.Statement, sf: ts.SourceFile, count = 3): string {
   return parent.statements.slice(i + 1, i + 1 + count).map((s) => s.getText(sf)).join("\n");
 }
 
+/** Words in a nearby comment that mean the sleep is deliberate. A lint disable or "to prevent timeouts" does not count: on the benchmark those sleeps were real flaky-test patches. */
+const EXPLAINED_SLEEP = /\bNOSONAR\b|\bintentional(ly)?\b|\bdeliberate(ly)?\b|\bon purpose\b|\babsence\b|\bmust ?n[o']t\b|\bshould ?n[o']t\b|\bout-?wait/i;
+
+/** Comment text on the lines just above a statement and at the end of its own line. */
+function commentsAround(stmt: ts.Statement, sf: ts.SourceFile): string {
+  const text = sf.text;
+  const parts: string[] = [];
+  for (const r of ts.getLeadingCommentRanges(text, stmt.getFullStart()) || []) parts.push(text.slice(r.pos, r.end));
+  const lineEnd = text.indexOf("\n", stmt.end);
+  for (const r of ts.getTrailingCommentRanges(text, stmt.end) || []) if (lineEnd < 0 || r.pos < lineEnd) parts.push(text.slice(r.pos, r.end));
+  return parts.join("\n");
+}
+
+/** True when the next statement asserts a value equals something captured before the sleep. */
+function stabilityCheck(stmt: ts.Statement, sf: ts.SourceFile, after: string): boolean {
+  const m = after.match(/\bexpect(?:\.soft)?\([\s\S]*\)\s*\.(?:toBe|toEqual|toStrictEqual)\(\s*([A-Za-z_$][\w$]*)\s*\)/);
+  if (!m) return false;
+  const parent = stmt.parent;
+  if (!ts.isBlock(parent) && !ts.isSourceFile(parent)) return false;
+  const i = parent.statements.indexOf(stmt);
+  const before = parent.statements.slice(Math.max(0, i - 4), i).map((x) => x.getText(sf)).join("\n");
+  return new RegExp("\\b(?:const|let|var)\\s+" + m[1] + "\\b").test(before);
+}
+
 /** Why a selector string is brittle, or null if it looks fine. */
 export function brittleReason(sel: string): string | null {
   const s = sel.trim();
@@ -401,10 +425,17 @@ export function scanSource(code: string, file = "spec.ts", helperSource?: Helper
         // e.g. waitForTimeout(500); expect(spy).not.toHaveBeenCalled(). An action in between means
         // the sleep is just waiting for the page.
         const after = stmt ? codeAfter(stmt, sf, 1) : "";
-        const intentional = /\bexpect\b/.test(after) && NEGATIVE.some((p) => after.includes(p));
+        const negative = /\bexpect\b/.test(after) && NEGATIVE.some((p) => after.includes(p));
+        // "nothing changed" checks: const still = read(); waitForTimeout(n); expect(read()).toBe(still)
+        const stable = !!stmt && stabilityCheck(stmt, sf, after);
+        // a comment that says why the sleep is there on purpose (not "to prevent timeouts")
+        const why = stmt ? commentsAround(stmt, sf) : "";
+        const explained = EXPLAINED_SLEEP.test(why);
+        const intentional = negative || stable || explained;
         const ms = arg0 && ts.isNumericLiteral(arg0) ? Number(arg0.text) : null;
+        const reason = negative ? `guards a "should NOT happen" check` : stable ? `checks that nothing changed over time` : `has a comment saying it's on purpose`;
         add("hard-sleep", node, intentional
-          ? `waitForTimeout(${ms ?? "?"}) guards a "should NOT happen" check; left alone`
+          ? `waitForTimeout(${ms ?? "?"}) ${reason}; left alone`
           : `waitForTimeout(${ms ?? "?"}): wait for the element, URL or response you need instead`, { intentional, severity: intentional ? "low" : "high" });
       }
 
