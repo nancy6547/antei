@@ -2,7 +2,9 @@
 
 # antei 安定
 
-**Try it in your browser, no install:** https://nancy6547.github.io/antei
+**Website:** https://antei.pages.dev
+
+**Scan any public repo in your browser, no install:** [antei.pages.dev/scan.html](https://antei.pages.dev/scan.html). Paste a GitHub link, and antei's real scanner reads the Playwright tests right in your browser and points to each likely flaky line. Nothing is uploaded. Example: [documenso/documenso](https://antei.pages.dev/scan.html?repo=documenso/documenso)
 
 **Find likely flaky Playwright tests. Verify fixes with evidence.**
 
@@ -11,6 +13,21 @@ antei scans your specs for the patterns behind flaky tests, measures a fix with 
 A flaky test passes on retry, so CI stays green while the bug ships. antei finds the patterns that cause flakiness in under a second, fixes the ones that are provably safe, and measures the fix with a matched before/after burn-in and a statistical verdict you can paste into a PR.
 
 ![flake proof report](docs/sample-flake-proof.png)
+
+## Fixes sent upstream
+
+Fixes found with antei, and the browser tooling work it's built on:
+
+| Where | What | Status |
+|---|---|---|
+| [grafana/grafana #141206](https://github.com/grafana/grafana/pull/141206) | flaky-test fix found by antei (opened by teammate Raghav) | merged |
+| [calcom/cal.diy #30824](https://github.com/calcom/cal.diy/pull/30824) | three un-awaited Playwright actions | in review |
+| [element-hq/element-web #36423](https://github.com/element-hq/element-web/pull/36423) | two un-awaited actions in an e2e test | in review |
+| [tldraw/tldraw #11972](https://github.com/tldraw/tldraw/issues/11972) | 13 un-awaited Playwright calls | reported |
+| [documenso/documenso #3445](https://github.com/documenso/documenso/issues/3445) | ~26 needless `waitForTimeout` sleeps, found with Zeitaku (antei's first version) | reported |
+| [microsoft/playwright #43459](https://github.com/microsoft/playwright/issues/43459) | codegen bug in multiline aria snapshots | fixed by the Playwright team in #43472 |
+| [puppeteer/puppeteer](https://github.com/puppeteer/puppeteer/pulls?q=is%3Apr+author%3Anancy6547+is%3Amerged) | 6 PRs: request interception `respond()`/`abort()` over CDP and BiDi, timezone and geolocation emulation | merged |
+| [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp/pulls?q=is%3Apr+author%3Anancy6547+is%3Amerged) | 4 PRs: console values from CDP, unhandled rejection reasons, redirect chains | merged |
 
 ## Try it in your repo
 
